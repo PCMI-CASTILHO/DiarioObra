@@ -13,763 +13,86 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/idb@8/build/umd.js"></script>
-
-	<script>
-	  if ('serviceWorker' in navigator) {
-	    window.addEventListener('load', () => {
-	      navigator.serviceWorker.register('./sw.js')
-	        .then(registration => {
-	          console.log('✅ Service Worker registrado com sucesso:', registration.scope);
-	        })
-	        .catch(error => {
-	          console.error('❌ Falha ao registrar o Service Worker:', error);
-	        });
-	    });
-	  } else {
-	    console.warn('⚠️ Service Worker não é suportado neste navegador.');
-	  }
-	</script>
-
-    <style>
-        :root {
-            --blue-main: #1a56db;
-            --blue-dark: #1e40af;
-            --blue-light: #dbeafe;
-            --amber: #d97706;
-            --amber-light: #fef3c7;
-            --surface: #f8fafc;
-            --card: #ffffff;
-            --border: #e2e8f0;
-            --text-main: #1e293b;
-            --text-muted: #64748b;
-            --green: #059669;
-            --red: #dc2626;
-        }
-
-        * { box-sizing: border-box; }
-
-        body {
-            font-family: 'IBM Plex Sans', sans-serif;
-            background-color: var(--surface);
-            color: var(--text-main);
-            min-height: 100vh;
-        }
-
-        /* ── Header ── */
-        .app-header {
-            background: var(--blue-main);
-            border-bottom: 3px solid #1e3a8a;
-            position: sticky;
-            top: 0;
-            z-index: 50;
-        }
-
-        .header-inner {
-            max-width: 900px;
-            margin: 0 auto;
-            padding: 0 1rem;
-            height: 60px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .header-brand {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            color: #fff;
-        }
-
-        .header-brand .icon-wrap {
-            width: 36px;
-            height: 36px;
-            background: rgba(255,255,255,0.15);
-            border-radius: 8px;
-            display: grid;
-            place-items: center;
-            font-size: 16px;
-        }
-
-        .header-brand h1 {
-            font-size: 1.1rem;
-            font-weight: 700;
-            letter-spacing: 0.02em;
-        }
-
-        .header-brand span {
-            font-size: 0.7rem;
-            font-family: 'IBM Plex Mono', monospace;
-            color: rgba(255,255,255,0.6);
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            display: block;
-            margin-top: -2px;
-        }
-
-        .status-pill {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            background: rgba(255,255,255,0.12);
-            border: 1px solid rgba(255,255,255,0.2);
-            border-radius: 20px;
-            padding: 4px 12px;
-            font-size: 0.75rem;
-            color: #fff;
-            font-family: 'IBM Plex Mono', monospace;
-        }
-
-        .status-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: #ef4444;
-            transition: background 0.3s;
-        }
-        .status-dot.online { background: #10b981; }
-
-        /* ── Layout ── */
-        .main-content {
-            max-width: 900px;
-            margin: 0 auto;
-            padding: 1.5rem 1rem 3rem;
-        }
-
-        /* ── Card ── */
-        .card {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 1.5rem;
-            margin-bottom: 1.25rem;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
-        }
-
-        .card-header {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin-bottom: 1.25rem;
-            padding-bottom: 0.75rem;
-            border-bottom: 2px solid var(--border);
-        }
-
-        .card-header .section-icon {
-            width: 32px;
-            height: 32px;
-            background: var(--blue-light);
-            color: var(--blue-main);
-            border-radius: 8px;
-            display: grid;
-            place-items: center;
-            font-size: 14px;
-            flex-shrink: 0;
-        }
-
-        .card-header h2 {
-            font-size: 0.95rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
-            color: var(--text-main);
-        }
-
-        /* ── Form fields ── */
-        .field-group {
-            display: grid;
-            gap: 1rem;
-        }
-
-        .field-group.cols-2 {
-            grid-template-columns: 1fr 1fr;
-        }
-
-        .field-group.cols-3 {
-            grid-template-columns: 1fr 1fr 1fr;
-        }
-
-        @media (max-width: 600px) {
-            .field-group.cols-2,
-            .field-group.cols-3 { grid-template-columns: 1fr; }
-        }
-
-        .field label {
-            display: block;
-            font-size: 0.72rem;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
-            color: var(--text-muted);
-            margin-bottom: 5px;
-        }
-
-        .field input,
-        .field select,
-        .field textarea {
-            width: 100%;
-            padding: 10px 12px;
-            border: 1.5px solid var(--border);
-            border-radius: 8px;
-            font-size: 0.9rem;
-            font-family: 'IBM Plex Sans', sans-serif;
-            color: var(--text-main);
-            background: #fff;
-            transition: border-color 0.2s, box-shadow 0.2s;
-            outline: none;
-        }
-
-        .field input:focus,
-        .field select:focus,
-        .field textarea:focus {
-            border-color: var(--blue-main);
-            box-shadow: 0 0 0 3px rgba(26,86,219,0.12);
-        }
-
-        .field textarea {
-            resize: vertical;
-            min-height: 90px;
-        }
-
-        /* Serviço tipo / Situação — botões de seleção */
-        .service-type-group {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-
-        .service-type-btn {
-            flex: 1;
-            min-width: 100px;
-            padding: 10px 8px;
-            border: 1.5px solid var(--border);
-            border-radius: 8px;
-            background: #fff;
-            font-size: 0.8rem;
-            font-weight: 600;
-            letter-spacing: 0.04em;
-            color: var(--text-muted);
-            cursor: pointer;
-            transition: all 0.18s;
-            text-align: center;
-            font-family: 'IBM Plex Sans', sans-serif;
-        }
-
-        .service-type-btn:hover {
-            border-color: var(--blue-main);
-            color: var(--blue-main);
-        }
-
-        .service-type-btn.active {
-            border-color: var(--blue-main);
-            background: var(--blue-main);
-            color: #fff;
-        }
-
-        /* ── Diary input row ── */
-        .diary-input-row {
-            display: grid;
-            grid-template-columns: 160px 1fr auto;
-            gap: 8px;
-            align-items: flex-start;
-            margin-bottom: 1rem;
-            background: #f8fafc;
-            padding: 12px;
-            border-radius: 10px;
-            border: 1.5px dashed var(--border);
-        }
-
-        @media (max-width: 600px) {
-            .diary-input-row {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .diary-input-row input[type="date"] {
-            padding: 10px 12px;
-            border: 1.5px solid var(--border);
-            border-radius: 8px;
-            font-size: 0.88rem;
-            font-family: 'IBM Plex Mono', monospace;
-            color: var(--text-main);
-            background: #fff;
-            outline: none;
-            width: 100%;
-        }
-
-        .diary-input-row input[type="date"]:focus {
-            border-color: var(--blue-main);
-            box-shadow: 0 0 0 3px rgba(26,86,219,0.12);
-        }
-
-        .diary-input-row textarea {
-            padding: 10px 12px;
-            border: 1.5px solid var(--border);
-            border-radius: 8px;
-            font-size: 0.88rem;
-            font-family: 'IBM Plex Sans', sans-serif;
-            color: var(--text-main);
-            background: #fff;
-            outline: none;
-            resize: vertical;
-            min-height: 70px;
-            width: 100%;
-        }
-
-        .diary-input-row textarea:focus {
-            border-color: var(--blue-main);
-            box-shadow: 0 0 0 3px rgba(26,86,219,0.12);
-        }
-
-        /* ── Buttons ── */
-        .btn-add {
-            background: var(--blue-main);
-            color: #fff;
-            border: none;
-            border-radius: 8px;
-            padding: 10px 16px;
-            font-size: 0.85rem;
-            font-weight: 600;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            white-space: nowrap;
-            font-family: 'IBM Plex Sans', sans-serif;
-            transition: background 0.2s;
-            align-self: flex-start;
-            margin-top: 2px;
-        }
-
-        .btn-add:hover { background: var(--blue-dark); }
-
-        .btn-primary {
-            background: var(--blue-main);
-            color: #fff;
-            border: none;
-            border-radius: 8px;
-            padding: 12px 24px;
-            font-size: 0.9rem;
-            font-weight: 600;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-family: 'IBM Plex Sans', sans-serif;
-            transition: background 0.2s, transform 0.1s;
-        }
-
-        .btn-primary:hover { background: var(--blue-dark); }
-        .btn-primary:active { transform: scale(0.98); }
-
-        .btn-secondary {
-            background: #fff;
-            color: var(--text-muted);
-            border: 1.5px solid var(--border);
-            border-radius: 8px;
-            padding: 12px 24px;
-            font-size: 0.9rem;
-            font-weight: 600;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-family: 'IBM Plex Sans', sans-serif;
-            transition: background 0.2s;
-        }
-
-        .btn-secondary:hover { background: #f1f5f9; }
-
-        .btn-danger-text {
-            background: none;
-            border: none;
-            color: var(--red);
-            cursor: pointer;
-            font-size: 0.85rem;
-            padding: 6px;
-            border-radius: 6px;
-            transition: background 0.15s;
-            font-family: 'IBM Plex Sans', sans-serif;
-        }
-
-        .btn-danger-text:hover { background: #fee2e2; }
-
-        #mat-ret-input:focus,
-        #mat-ret-qtd:focus {
-            border-color: var(--green) !important;
-            box-shadow: 0 0 0 3px rgba(5,150,105,0.12) !important;
-        }
-
-        /* ── Return Materials ── */
-        .material-input-row {
-            display: grid;
-            grid-template-columns: 1fr 100px auto;
-            gap: 8px;
-            align-items: center;
-            margin-bottom: 1rem;
-            background: #f8fafc;
-            padding: 12px;
-            border-radius: 10px;
-            border: 1.5px dashed var(--border);
-        }
-
-        @media (max-width: 600px) {
-            .material-input-row { grid-template-columns: 1fr 80px auto; }
-        }
-
-        .material-item {
-            background: #fff;
-            border: 1.5px solid var(--border);
-            border-left: 4px solid #059669;
-            border-radius: 8px;
-            padding: 10px 14px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            animation: slideIn 0.2s ease;
-        }
-
-        .material-item .mat-qty {
-            background: #d1fae5;
-            color: #059669;
-            font-family: 'IBM Plex Mono', monospace;
-            font-size: 0.8rem;
-            font-weight: 700;
-            padding: 3px 8px;
-            border-radius: 5px;
-            white-space: nowrap;
-            flex-shrink: 0;
-        }
-
-        .material-item .mat-nome {
-            font-size: 0.88rem;
-            color: var(--text-main);
-            flex: 1;
-            line-height: 1.4;
-        }
-
-        .material-list { display: flex; flex-direction: column; gap: 8px; }
-
-        .mat-empty {
-            text-align: center;
-            color: var(--text-muted);
-            font-size: 0.85rem;
-            padding: 1.5rem 1rem;
-        }
-
-        .mat-empty i { font-size: 1.4rem; color: #cbd5e1; margin-bottom: 6px; display: block; }
-
-        /* ── Diary entries list ── */
-        .diary-entries { display: flex; flex-direction: column; gap: 10px; }
-
-        .diary-entry {
-            background: #fff;
-            border: 1.5px solid var(--border);
-            border-left: 4px solid var(--blue-main);
-            border-radius: 8px;
-            padding: 14px 16px;
-            display: grid;
-            grid-template-columns: 140px 1fr auto;
-            gap: 12px;
-            align-items: flex-start;
-            animation: slideIn 0.2s ease;
-        }
-
-        @keyframes slideIn {
-            from { opacity: 0; transform: translateY(-6px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        @media (max-width: 600px) {
-            .diary-entry { grid-template-columns: 1fr auto; }
-            .diary-entry .entry-date { grid-column: 1; }
-            .diary-entry .entry-text { grid-column: 1 / -1; grid-row: 2; }
-            .diary-entry .entry-actions { grid-row: 1; grid-column: 2; }
-        }
-
-        .entry-date {
-            font-family: 'IBM Plex Mono', monospace;
-            font-size: 0.8rem;
-            font-weight: 500;
-            color: var(--blue-main);
-            background: var(--blue-light);
-            padding: 4px 8px;
-            border-radius: 5px;
-            white-space: nowrap;
-            text-align: center;
-            align-self: flex-start;
-        }
-
-        .entry-text {
-            font-size: 0.88rem;
-            color: var(--text-main);
-            line-height: 1.5;
-            white-space: pre-wrap;
-        }
-
-        .entry-actions { display: flex; gap: 4px; }
-
-        .empty-diary {
-            text-align: center;
-            padding: 2rem 1rem;
-            color: var(--text-muted);
-            font-size: 0.88rem;
-        }
-
-        .empty-diary i {
-            font-size: 2rem;
-            color: #cbd5e1;
-            display: block;
-            margin-bottom: 8px;
-        }
-
-        /* ── Footer actions ── */
-        .footer-actions {
-            display: flex;
-            gap: 12px;
-            justify-content: flex-end;
-            margin-top: 1.5rem;
-            flex-wrap: wrap;
-        }
-
-        /* ── Toast ── */
-        .toast {
-            position: fixed;
-            bottom: 24px;
-            right: 24px;
-            padding: 12px 18px;
-            border-radius: 10px;
-            color: #fff;
-            font-size: 0.85rem;
-            font-weight: 500;
-            z-index: 999;
-            display: none;
-            align-items: center;
-            gap: 8px;
-            box-shadow: 0 4px 16px rgba(0,0,0,0.15);
-            max-width: 320px;
-            animation: slideUp 0.25s ease;
-        }
-
-        @keyframes slideUp {
-            from { opacity: 0; transform: translateY(8px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .toast.success { background: var(--green); }
-        .toast.error { background: var(--red); }
-        .toast.info { background: var(--blue-main); }
-
-        /* ── Saved records section ── */
-        .saved-record {
-            background: #fff;
-            border: 1.5px solid var(--border);
-            border-radius: 10px;
-            padding: 14px 16px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .saved-record .record-icon {
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            background: #f59e0b;
-            flex-shrink: 0;
-        }
-
-        .saved-record .record-icon.synced { background: #10b981; }
-
-        .record-info .record-title { font-weight: 600; font-size: 0.9rem; }
-        .record-info .record-meta { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
-
-        .record-actions { display: flex; gap: 6px; }
-
-        .record-btn {
-            padding: 5px 12px;
-            border-radius: 6px;
-            font-size: 0.78rem;
-            font-weight: 600;
-            cursor: pointer;
-            border: 1.5px solid var(--border);
-            background: #fff;
-            color: var(--text-muted);
-            font-family: 'IBM Plex Sans', sans-serif;
-            transition: background 0.15s;
-        }
-
-        .record-btn:hover { background: #f1f5f9; }
-        .record-btn.danger { color: var(--red); border-color: #fecaca; }
-        .record-btn.danger:hover { background: #fee2e2; }
-        .record-btn.pdf { color: #dc2626; border-color: #fecaca; }
-        .record-btn.pdf:hover { background: #fff1f1; }
-        .record-btn.pdf:disabled { opacity: 0.5; cursor: not-allowed; }
-
-        /* ── Sync badge ── */
-        .sync-badge {
-            background: #ef4444;
-            color: #fff;
-            font-size: 0.65rem;
-            font-weight: 700;
-            border-radius: 50%;
-            width: 18px;
-            height: 18px;
-            display: grid;
-            place-items: center;
-            position: absolute;
-            top: -6px;
-            right: -6px;
-        }
-
-        .sync-btn-wrap {
-            position: relative;
-            display: inline-block;
-        }
-
-        .sync-btn {
-            background: rgba(255,255,255,0.15);
-            border: 1px solid rgba(255,255,255,0.25);
-            color: #fff;
-            border-radius: 8px;
-            padding: 7px 14px;
-            font-size: 0.8rem;
-            font-weight: 600;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            font-family: 'IBM Plex Sans', sans-serif;
-            transition: background 0.2s;
-        }
-
-        .sync-btn:hover { background: rgba(255,255,255,0.25); }
-        .sync-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-
-        /* ── Photo Upload ── */
-        .photo-upload-area {
-            border: 2px dashed var(--border);
-            border-radius: 10px;
-            padding: 20px 16px;
-            text-align: center;
-            cursor: pointer;
-            transition: all 0.2s;
-            background: #f8fafc;
-            margin-top: 1.5rem;
-            user-select: none;
-        }
-        .photo-upload-area:hover {
-            border-color: var(--blue-main);
-            background: var(--blue-light);
-        }
-        .photo-upload-area.drag-over {
-            border-color: var(--blue-main);
-            background: var(--blue-light);
-            transform: scale(1.01);
-        }
-        .photo-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
-            gap: 8px;
-            margin-top: 12px;
-        }
-        .photo-thumb {
-            position: relative;
-            aspect-ratio: 1;
-            border-radius: 8px;
-            overflow: hidden;
-            border: 1.5px solid var(--border);
-            animation: slideIn 0.2s ease;
-        }
-        .photo-thumb img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
-        }
-        .photo-thumb .thumb-overlay {
-            position: absolute;
-            inset: 0;
-            background: rgba(0,0,0,0);
-            transition: background 0.2s;
-            display: flex;
-            align-items: flex-start;
-            justify-content: flex-end;
-            padding: 4px;
-        }
-        .photo-thumb:hover .thumb-overlay { background: rgba(0,0,0,0.15); }
-        .photo-thumb .remove-photo {
-            background: rgba(220,38,38,0.9);
-            color: #fff;
-            border: none;
-            border-radius: 50%;
-            width: 22px;
-            height: 22px;
-            font-size: 10px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-            transition: background 0.15s;
-        }
-        .photo-thumb .remove-photo:hover { background: #dc2626; }
-        .photo-thumb .thumb-status {
-            position: absolute;
-            bottom: 3px;
-            left: 3px;
-            font-size: 10px;
-            border-radius: 4px;
-            padding: 1px 5px;
-            font-weight: 600;
-            font-family: 'IBM Plex Mono', monospace;
-        }
-        .photo-thumb .thumb-status.uploaded {
-            background: rgba(5,150,105,0.85);
-            color: #fff;
-        }
-        .photo-thumb .thumb-status.pending {
-            background: rgba(217,119,6,0.85);
-            color: #fff;
-        }
-        .photo-counter {
-            margin-top: 8px;
-            font-size: 0.75rem;
-            color: var(--text-muted);
-            text-align: right;
-            font-family: 'IBM Plex Mono', monospace;
-        }
-    </style>
+    <link rel="stylesheet" href="./styles.css">
+
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js')
+            .then((registration) => {
+              console.log('Service Worker registrado:', registration.scope);
+            })
+            .catch((error) => {
+              console.error('Falha ao registrar Service Worker:', error);
+            });
+        });
+      }
+    </script>
 </head>
 <body>
+
+    <!-- Sprite SVG Inline (100% offline, zero dependência de CDN) -->
+    <svg xmlns="http://www.w3.org/2000/svg" style="display:none;" aria-hidden="true">
+        <symbol id="ic-book-open" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+        <symbol id="ic-sync" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></symbol>
+        <symbol id="ic-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+        <symbol id="ic-hard-hat" viewBox="0 0 24 24"><path d="M2 18a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v2z"/><path d="M10 10V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5"/><path d="M4 15v-3a6 6 0 0 1 6-6h0"/><path d="M14 6h0a6 6 0 0 1 6 6v3"/></symbol>
+        <symbol id="ic-clipboard" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></symbol>
+        <symbol id="ic-tools" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol>
+        <symbol id="ic-play" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></symbol>
+        <symbol id="ic-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol>
+        <symbol id="ic-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+        <symbol id="ic-plus" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></symbol>
+        <symbol id="ic-plus-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></symbol>
+        <symbol id="ic-alert-triangle" viewBox="0 0 24 24"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+        <symbol id="ic-spinner" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></symbol>
+        <symbol id="ic-check-circle" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
+        <symbol id="ic-camera" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></symbol>
+        <symbol id="ic-images" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></symbol>
+        <symbol id="ic-undo" viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></symbol>
+        <symbol id="ic-box-open" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></symbol>
+        <symbol id="ic-eraser" viewBox="0 0 24 24"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></symbol>
+        <symbol id="ic-save" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></symbol>
+        <symbol id="ic-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol>
+        <symbol id="ic-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
+        <symbol id="ic-edit" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></symbol>
+        <symbol id="ic-file-pdf" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></symbol>
+        <symbol id="ic-trash" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+        <symbol id="ic-x" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+        <symbol id="ic-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></symbol>
+        <symbol id="ic-alert-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></symbol>
+    </svg>
 
     <!-- ── Header ── -->
     <header class="app-header">
         <div class="header-inner">
             <div class="header-brand">
-                <div class="icon-wrap"><i class="fas fa-book-open"></i></div>
+                <div class="icon-wrap">
+                    <svg class="icon" aria-hidden="true"><use href="#ic-book-open"></use></svg>
+                </div>
                 <div>
-                    <h1>Diário de Obra</h1>
-                    <span>Registro de campo</span>
+                    <h1>
+                        Diário de Obra
+                        <span class="env-badge" id="env-badge" style="display:none;">TESTE</span>
+                    </h1>
+                    <span class="subtitle">Registro de campo</span>
                 </div>
             </div>
-            <div style="display:flex; align-items:center; gap:10px;">
+            <div class="header-actions">
                 <div class="status-pill">
                     <div class="status-dot" id="status-dot"></div>
                     <span id="status-text">Offline</span>
                 </div>
                 <div class="sync-btn-wrap">
-                    <button class="sync-btn" id="sync-btn">
-                        <i class="fas fa-sync-alt" id="sync-icon"></i> Sincronizar
+                    <button type="button" class="sync-btn" id="sync-btn">
+                        <svg class="icon" id="sync-icon" aria-hidden="true"><use href="#ic-sync"></use></svg>
+                        <span>Sincronizar</span>
                     </button>
                     <div class="sync-badge" id="sync-badge" style="display:none">0</div>
                 </div>
+                <button type="button" class="icon-btn" id="settings-btn" title="Configurações e Ambiente de Teste" aria-label="Configurações">
+                    <svg class="icon" aria-hidden="true"><use href="#ic-settings"></use></svg>
+                </button>
             </div>
         </div>
     </header>
@@ -777,10 +100,24 @@
     <!-- ── Main ── -->
     <main class="main-content">
 
+        <!-- Banner de Modo Edição -->
+        <div class="editing-banner" id="editing-banner" style="display:none;">
+            <div class="editing-banner-info">
+                <svg class="icon" aria-hidden="true"><use href="#ic-edit"></use></svg>
+                <span>Editando registro salvo: <strong id="editing-banner-label"></strong></span>
+            </div>
+            <button type="button" class="btn-banner-new" id="banner-new-btn">
+                <svg class="icon" aria-hidden="true"><use href="#ic-plus-circle"></use></svg>
+                Novo registro
+            </button>
+        </div>
+
         <!-- Equipe Técnica -->
         <div class="card">
             <div class="card-header">
-                <div class="section-icon"><i class="fas fa-hard-hat"></i></div>
+                <div class="section-icon">
+                    <svg class="icon" aria-hidden="true"><use href="#ic-hard-hat"></use></svg>
+                </div>
                 <h2>Equipe Técnica</h2>
             </div>
 
@@ -799,7 +136,9 @@
         <!-- Dados Gerais -->
         <div class="card">
             <div class="card-header">
-                <div class="section-icon"><i class="fas fa-clipboard"></i></div>
+                <div class="section-icon">
+                    <svg class="icon" aria-hidden="true"><use href="#ic-clipboard"></use></svg>
+                </div>
                 <h2>Dados da Obra</h2>
             </div>
 
@@ -822,16 +161,16 @@
             </div>
 
             <div style="margin-top:1rem;">
-                <label style="display:block; font-size:0.72rem; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-muted); margin-bottom:8px;">Tipo de Serviço *</label>
+                <span class="field-label" style="margin-bottom:8px;">Tipo de Serviço *</span>
                 <div class="service-type-group" id="tipo-servico-group">
                     <button type="button" class="service-type-btn" data-value="INSTALAÇÃO">
-                        <i class="fas fa-tools" style="margin-right:4px"></i> Instalação
+                        <svg class="icon" aria-hidden="true"><use href="#ic-tools"></use></svg> Instalação
                     </button>
                     <button type="button" class="service-type-btn" data-value="STARTUP">
-                        <i class="fas fa-play" style="margin-right:4px"></i> Startup
+                        <svg class="icon" aria-hidden="true"><use href="#ic-play"></use></svg> Startup
                     </button>
                     <button type="button" class="service-type-btn" data-value="MANUTENÇÃO">
-                        <i class="fas fa-wrench" style="margin-right:4px"></i> Manutenção
+                        <svg class="icon" aria-hidden="true"><use href="#ic-wrench"></use></svg> Manutenção
                     </button>
                 </div>
                 <input type="hidden" id="tipo-servico" required>
@@ -841,26 +180,34 @@
         <!-- Diário -->
         <div class="card">
             <div class="card-header">
-                <div class="section-icon"><i class="fas fa-calendar-alt"></i></div>
+                <div class="section-icon">
+                    <svg class="icon" aria-hidden="true"><use href="#ic-calendar"></use></svg>
+                </div>
                 <h2>Diário de Atividades</h2>
             </div>
 
-            <!-- Input row para nova entrada -->
-            <div class="diary-input-row">
+            <!-- Input row para nova entrada / edição -->
+            <div class="diary-input-row" id="diary-input-row">
+                <div class="diary-edit-bar" id="diary-edit-bar" style="display:none;">
+                    <span>Editando entrada do diário</span>
+                    <button type="button" class="diary-edit-cancel" id="cancel-diary-edit-btn">Cancelar edição</button>
+                </div>
                 <div>
-                    <div style="font-size:0.7rem; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-muted); margin-bottom:5px;">Data</div>
+                    <div class="field-label">Data</div>
                     <input type="date" id="diary-date">
                 </div>
                 <div>
-                    <div style="font-size:0.7rem; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-muted); margin-bottom:5px;">Relatório do dia</div>
+                    <div class="field-label">Relatório do dia</div>
                     <textarea id="diary-text" placeholder="Descreva as atividades realizadas no dia..."></textarea>
                 </div>
-                <div style="display: flex; gap: 6px; align-self: flex-end;">
-                    <button class="btn-add" id="add-normal-btn" style="background: #10b981;">
-                        <i class="fas fa-plus"></i> Normal
+                <div class="diary-btn-group">
+                    <button type="button" class="btn-add" id="add-normal-btn" style="background: #10b981;">
+                        <svg class="icon" aria-hidden="true"><use href="#ic-plus"></use></svg>
+                        <span id="add-normal-label">Normal</span>
                     </button>
-                    <button class="btn-add" id="add-occ-btn" style="background: #ef4444;">
-                        <i class="fas fa-exclamation-triangle"></i> Ocorrência
+                    <button type="button" class="btn-add" id="add-occ-btn" style="background: #ef4444;">
+                        <svg class="icon" aria-hidden="true"><use href="#ic-alert-triangle"></use></svg>
+                        <span id="add-occ-label">Ocorrência</span>
                     </button>
                 </div>
             </div>
@@ -868,22 +215,20 @@
             <!-- Lista de entradas -->
             <div class="diary-entries" id="diary-entries">
                 <div class="empty-diary" id="diary-empty">
-                    <i class="fas fa-book-open"></i>
+                    <svg class="icon" aria-hidden="true"><use href="#ic-book-open"></use></svg>
                     Nenhuma entrada registrada ainda.<br>Adicione o primeiro registro do dia acima.
                 </div>
             </div>
 
             <!-- Situação da Obra -->
             <div style="margin-top: 1.5rem;">
-                <label style="display:block; font-size:0.72rem; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-muted); margin-bottom:8px;">
-                    Situação *
-                </label>
+                <span class="field-label" style="margin-bottom:8px;">Situação *</span>
                 <div class="service-type-group" id="situacao-group">
                     <button type="button" class="service-type-btn active" data-value="Em andamento">
-                        <i class="fas fa-spinner" style="margin-right:4px"></i> Em andamento
+                        <svg class="icon" aria-hidden="true"><use href="#ic-spinner"></use></svg> Em andamento
                     </button>
                     <button type="button" class="service-type-btn" data-value="Finalizada">
-                        <i class="fas fa-check-circle" style="margin-right:4px"></i> Finalizada
+                        <svg class="icon" aria-hidden="true"><use href="#ic-check-circle"></use></svg> Finalizada
                     </button>
                 </div>
                 <input type="hidden" id="situacao" value="Em andamento">
@@ -891,13 +236,13 @@
 
             <!-- Fotos -->
             <div style="margin-top: 1.5rem;">
-                <label style="display:block; font-size:0.72rem; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-muted); margin-bottom:8px;">
-                    <i class="fas fa-camera" style="margin-right:4px;"></i> Fotos
-                    <span style="font-weight:400; text-transform:none; letter-spacing:0; font-size:0.7rem;">(opcional · máx. 15)</span>
-                </label>
+                <span class="field-label" style="margin-bottom:8px;">
+                    <svg class="icon" aria-hidden="true"><use href="#ic-camera"></use></svg> Fotos
+                    <span style="font-weight:400; text-transform:none; letter-spacing:0; font-size:0.7rem;">(opcional · máx. 15 · comprimidas automaticamente)</span>
+                </span>
 
                 <div class="photo-upload-area" id="photo-drop-area">
-                    <i class="fas fa-images" style="font-size:1.8rem; color:#94a3b8; margin-bottom:8px; display:block;"></i>
+                    <svg class="icon" style="font-size:1.8rem; color:#94a3b8; margin-bottom:8px; display:block; margin-inline:auto;" aria-hidden="true"><use href="#ic-images"></use></svg>
                     <div style="font-size:0.88rem; color:var(--text-muted); font-weight:500;">Toque aqui para adicionar fotos</div>
                     <div style="font-size:0.75rem; color:#94a3b8; margin-top:4px;">JPG, PNG ou WEBP · até 15 imagens</div>
                 </div>
@@ -911,97 +256,32 @@
         <!-- Materiais de Retorno -->
         <div class="card">
             <div class="card-header">
-                <div class="section-icon" style="background:#d1fae5; color:#059669;"><i class="fas fa-undo-alt"></i></div>
+                <div class="section-icon" style="background:#d1fae5; color:#059669;">
+                    <svg class="icon" aria-hidden="true"><use href="#ic-undo"></use></svg>
+                </div>
                 <h2>Materiais de Retorno</h2>
             </div>
 
             <div class="material-input-row">
-                <div>
-                    <div style="font-size:0.7rem; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-muted); margin-bottom:5px;">Material</div>
-                    <input type="text" id="mat-ret-input" list="mat-ret-list"
-                           placeholder="Digite ou selecione o material..."
-                           style="width:100%; padding:10px 12px; border:1.5px solid var(--border); border-radius:8px; font-size:0.88rem; font-family:'IBM Plex Sans',sans-serif; color:var(--text-main); background:#fff; outline:none; transition: border-color 0.2s, box-shadow 0.2s;">
-                    <datalist id="mat-ret-list">
-                        <option value="MALETA DE REPOSIÇÃO">
-                        <option value="PAINEL MONTADO SEQ">
-                        <option value="COMPRESSOR DE AR MOTOMIL MONTADO 24 LT">
-                        <option value="SILO E BALANÇA PULMÃO MONTADO">
-                        <option value="MOEGA DA BALANÇA SIMPLES">
-                        <option value="DA BALANÇA MOEGA DUPLA">
-                        <option value="EIXO 75mm + RESTRIÇÃO MONTADO">
-                        <option value="EIXO 89mm + RESTRIÇÃO MONTADO">
-                        <option value="EIXO 100mm + RESTRIÇÃO MONTADO">
-                        <option value="ABRAÇADEIRA METÁLICA 98MM a 108MM PARA GAVETA">
-                        <option value="ABRAÇADEIRA METÁLICA 98MM a 108MM PARA TRAQUEIA">
-                        <option value="ABRAÇADEIRA PLÁSTICA GRANDE">
-                        <option value="ABRAÇADEIRA PLÁSTICA PEQUENA">
-                        <option value="BOTOEIRA DE PULSO COM CAIXA E CONTATO NO + LAMPÂDA">
-                        <option value="BUCHA M10 COM PARAFUSO ATARRACHANTE">
-                        <option value="BUCHA M8 COM PARAFUSO ATARRACHANTE">
-                        <option value="CABO 10X0,5MM">
-                        <option value="CABO 12X0,5MM">
-                        <option value="CABO 2X0,5MM">
-                        <option value="CABO 3 X 0,5">
-                        <option value="CABO 3X2,5">
-                        <option value="CABO 4X0,5">
-                        <option value="CABO 4X22 AWG METROS">
-                        <option value="CABO DE AÇO 3MM">
-                        <option value="CATRACA PARA CABO DE AÇO">
-                        <option value="CLIPS PARA CABO DE AÇO">
-                        <option value="CABO RIGIDO">
-                        <option value="CAÍDA EM T 75MM">
-                        <option value="CAÍDA EM T 89MM">
-                        <option value="CAÍDA EM T 100MM">
-                        <option value="CAIXA DE PASSAGEM">
-                        <option value="CAIXA PARA SENSORES MAX. E MIN.">
-                        <option value="CONJUNTO LUBRIFIL MONTADO">
-                        <option value="ELETROCALHA 100 X 50MM BARRA COM 3 METROS">
-                        <option value="ELETROCALHA 50 X 50MM BARRA C/ TAMPA COM 3 METROS">
-                        <option value="FIO COMANDO 1MM">
-                        <option value="FLANGE PLASTICO 32MM">
-                        <option value="FLANGE PLASTICO 50MM">
-                        <option value="LUVA PVC 100MM">
-                        <option value="CANO PVC 100MM 2 METROS">
-                        <option value="CURVA PVC 10MM 45°">
-                        <option value="TRAQUÉIA 100MM X 40CM">
-                        <option value="TRAQUÉIA 100MM X 15CM">
-                        <option value="MANGUEIRA PU8MM">
-                        <option value="ENGATE RAPIDO FEMÊA MONTADO">
-                        <option value="ENGATE RAPIDO MACHO MONTADO (MACHO+LUVA+CONEXÃO 1/4-8)">
-                        <option value="PARAFUSO 1/4 X 1/2 SEXTAVADO">
-                        <option value="PARAFUSO BROCANTE 20MM">
-                        <option value="PG SENSOR MAX. E MIN.">
-                        <option value="SENSOR CAPACITIVO IMPORTADO (GAVAZI VERMELHO DE MAX)">
-                        <option value="SUPORTE PROTEÇÃO DO SENSOR">
-                        <option value="SUPORTE ELETROCALHA">
-                        <option value="UNIÃO EM T 8MM METALICA + ABRAÇADEIRAS SIMPLEX">
-                        <option value="TERMINAL TUBULAR 0,75MM BRANCO">
-                        <option value="TERMINAL TUBULAR 1 MM VERMELHO">
-                        <option value="TERMINAL TUBULAR 2,5 MM AZUL">
-                        <option value="TERMINAL TUBULAR 2 MM DUPLO AZUL">
-                        <option value="CORDA DE ALGODÃO">
-                        <option value="BORNE SAQUE 2,5MM BEGE">
-                        <option value="BORNE SAQUE 2,5MM AZUL">
-                        <option value="CASINHA DAS GAVETAS SIMPLES">
-                        <option value="CASINHA DAS GAVETAS DUPLAS">
-                        <option value="BALANÇA DE GALO COM PLATAFORMA ENSACADEIRA">
-                    </datalist>
+                <div class="field">
+                    <label for="mat-ret-input">Material</label>
+                    <input type="text" id="mat-ret-input" list="mat-ret-list" placeholder="Digite ou selecione o material...">
+                    <datalist id="mat-ret-list"></datalist>
+                </div>
+                <div class="field">
+                    <label for="mat-ret-qtd">Qtd</label>
+                    <input type="number" id="mat-ret-qtd" min="1" value="1" style="font-family:'IBM Plex Mono', ui-monospace, monospace;">
                 </div>
                 <div>
-                    <div style="font-size:0.7rem; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-muted); margin-bottom:5px;">Qtd</div>
-                    <input type="number" id="mat-ret-qtd" min="1" value="1"
-                           style="width:100%; padding:10px 12px; border:1.5px solid var(--border); border-radius:8px; font-size:0.88rem; font-family:'IBM Plex Mono',sans-serif; color:var(--text-main); background:#fff; outline:none;">
-                </div>
-                <div style="align-self: flex-end;">
-                    <button class="btn-add" id="add-mat-ret-btn" style="background:#059669; margin-top:0;">
-                        <i class="fas fa-plus"></i>
+                    <button type="button" class="btn-add" id="add-mat-ret-btn" style="background:#059669;" aria-label="Adicionar material">
+                        <svg class="icon" aria-hidden="true"><use href="#ic-plus"></use></svg>
                     </button>
                 </div>
             </div>
 
             <div class="material-list" id="mat-ret-list-display">
                 <div class="mat-empty" id="mat-ret-empty">
-                    <i class="fas fa-box-open"></i>
+                    <svg class="icon" aria-hidden="true"><use href="#ic-box-open"></use></svg>
                     Nenhum material de retorno adicionado.
                 </div>
             </div>
@@ -1009,23 +289,25 @@
 
         <!-- Ações -->
         <div class="footer-actions">
-            <button class="btn-secondary" id="clear-btn">
-                <i class="fas fa-eraser"></i> Limpar
+            <button type="button" class="btn-secondary" id="clear-btn">
+                <svg class="icon" aria-hidden="true"><use href="#ic-eraser"></use></svg> Limpar
             </button>
-            <button class="btn-primary" id="save-btn">
-                <i class="fas fa-save"></i> Salvar
+            <button type="button" class="btn-primary" id="save-btn">
+                <svg class="icon" aria-hidden="true"><use href="#ic-save"></use></svg> Salvar
             </button>
         </div>
 
-        <!-- Registros salvos (agora com botão Importar) -->
+        <!-- Registros salvos -->
         <div class="card" id="saved-section" style="margin-top:1.5rem;">
-            <div class="card-header" style="display: flex; align-items: center; justify-content: space-between;">
+            <div class="card-header card-header-between">
                 <div style="display: flex; align-items: center; gap: 10px;">
-                    <div class="section-icon"><i class="fas fa-history"></i></div>
-                    <h2>Registros Salvos <span id="pending-label" style="font-size:0.75rem; font-weight:500; font-family:'IBM Plex Mono',monospace; color:var(--text-muted); text-transform:none; letter-spacing:0; margin-left:4px;"></span></h2>
+                    <div class="section-icon">
+                        <svg class="icon" aria-hidden="true"><use href="#ic-history"></use></svg>
+                    </div>
+                    <h2>Registros Salvos <span id="pending-label" style="font-size:0.75rem; font-weight:500; font-family:'IBM Plex Mono', ui-monospace, monospace; color:var(--text-muted); text-transform:none; letter-spacing:0; margin-left:4px;"></span></h2>
                 </div>
-                <button class="btn-secondary" id="import-btn" style="padding: 6px 12px; font-size:0.8rem;">
-                    <i class="fas fa-download"></i> Importar Registros
+                <button type="button" class="btn-secondary" id="import-btn" style="padding: 7px 12px; font-size:0.8rem;">
+                    <svg class="icon" aria-hidden="true"><use href="#ic-download"></use></svg> Importar Registros
                 </button>
             </div>
             <div id="saved-list" class="diary-entries">
@@ -1037,1000 +319,13 @@
 
     <!-- Toast -->
     <div class="toast" id="toast">
-        <i id="toast-icon"></i>
+        <span id="toast-icon"></span>
         <span id="toast-text"></span>
     </div>
 
-    <script>
-    // ═══════════════════════════════════════════════
-    // CONSTANTES (apenas o programador altera aqui)
-    // ═══════════════════════════════════════════════
-    const SCRIPT_URL     = 'https://script.google.com/macros/s/AKfycbwXMNaRCQ_XITDr7zZY41JHl4fz_F19POHt9bHLhCuww9RwuCzS74q6ce05y_E6eyRDBA/exec';
-    const PDF_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzeQr2mk2AOfeN6NQIMqJ0FXpAJPYDixRUHvEA6PZg0yzBZ2fhnihKoqtKvNHHVPGGn0w/exec';
-	
-    // ═══════════════════════════════════════════════
-    // Função auxiliar para normalizar data (YYYY-MM-DD)
-    // ═══════════════════════════════════════════════
-    function normalizeDate(dateStr) {
-        if (!dateStr) return '';
-        if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return dateStr;
-        const match = dateStr.match(/^(\d{4}-\d{2}-\d{2})/);
-        if (match) return match[1];
-        return dateStr;
-    }
+    <!-- Modal Root -->
+    <div id="modal-root"></div>
 
-    // ═══════════════════════════════════════════════
-    // STATE
-    // ═══════════════════════════════════════════════
-    const state = {
-        tipoServico: '',
-        situacao: 'Em andamento',
-        diario: [],
-        editId: null,
-        fotos: [],           // [{ dataUrl, nome, link }]
-        materiaisRetorno: [] // [{ nome, qtd }]
-    };
-
-    const DB_NAME = 'DiarioObraDB';
-    const DB_VERSION = 1;
-    const STORE = 'registros';
-    const DRAFT_KEY = 'diarioDraft';
-
-    function getEndpoint() {
-        return SCRIPT_URL;
-    }
-
-    let dbPromise = null;
-    let draftTimer = null;
-
-    // ═══════════════════════════════════════════════
-    // DB
-    // ═══════════════════════════════════════════════
-    function initDB() {
-        if (dbPromise) return dbPromise;
-        dbPromise = idb.openDB(DB_NAME, DB_VERSION, {
-            upgrade(db) {
-                if (!db.objectStoreNames.contains(STORE)) {
-                    const s = db.createObjectStore(STORE, { keyPath: 'id' });
-                    s.createIndex('sincronizado', 'sincronizado', { unique: false });
-                }
-            }
-        });
-        return dbPromise;
-    }
-
-    function genKey() {
-        return `diario_${Date.now().toString(36)}_${Math.random().toString(36).substr(2,6)}`;
-    }
-
-    // ═══════════════════════════════════════════════
-    // COLLECT / VALIDATE
-    // ═══════════════════════════════════════════════
-    function collect() {
-        return {
-            tecnico: document.getElementById('tecnico').value.trim(),
-            auxiliares: document.getElementById('auxiliares').value.trim(),
-            cliente: document.getElementById('cliente').value.trim(),
-            cidade: document.getElementById('cidade').value.trim(),
-            granja: document.getElementById('granja').value.trim(),
-            tipoServico: state.tipoServico,
-            situacao: state.situacao,
-            diario: [...state.diario],
-            fotos: state.fotos.map(f => ({ dataUrl: f.dataUrl || null, nome: f.nome, link: f.link || null })),
-            materiaisRetorno: [...state.materiaisRetorno]
-        };
-    }
-
-    function validate() {
-        const f = collect();
-        if (!f.tecnico) { toast('Preencha o campo Técnico Responsável', 'error'); return false; }
-        if (!f.cliente) { toast('Preencha o campo Cliente', 'error'); return false; }
-        if (!f.cidade)  { toast('Preencha o campo Cidade – UF', 'error'); return false; }
-        if (!f.granja)  { toast('Preencha o campo Granja / Núcleo', 'error'); return false; }
-        if (!f.tipoServico) { toast('Selecione o Tipo de Serviço', 'error'); return false; }
-        if (!f.situacao) { toast('Selecione a Situação', 'error'); return false; }
-        if (f.diario.length === 0) { toast('Adicione ao menos uma entrada ao diário', 'error'); return false; }
-        return true;
-    }
-
-    // ═══════════════════════════════════════════════
-    // DIARY ENTRIES
-    // ═══════════════════════════════════════════════
-    function addDiaryEntry(tipo) {
-        const dateEl = document.getElementById('diary-date');
-        const textEl = document.getElementById('diary-text');
-        const date = dateEl.value;
-        const text = textEl.value.trim();
-
-        if (!date) { toast('Selecione a data da entrada', 'error'); return; }
-        if (!text) { toast('Escreva o relatório do dia', 'error'); return; }
-
-        state.diario.push({ data: date, texto: text, tipo: tipo });
-        state.diario.sort((a, b) => a.data.localeCompare(b.data));
-
-        dateEl.value = '';
-        textEl.value = '';
-
-        renderDiary();
-        scheduleDraft();
-        toast(`Entrada (${tipo}) adicionada`, 'success');
-    }
-
-    function renderDiary() {
-        const container = document.getElementById('diary-entries');
-        const empty = document.getElementById('diary-empty');
-
-        Array.from(container.querySelectorAll('.diary-entry')).forEach(el => el.remove());
-
-        if (state.diario.length === 0) {
-            empty.style.display = 'block';
-            return;
-        }
-
-        empty.style.display = 'none';
-
-        state.diario.forEach((entry, idx) => {
-            const tipo = entry.tipo || 'Normal'; // padrão para registros antigos
-            const bgColor = tipo === 'Normal' ? '#d1fae5' : '#fee2e2'; // verde ou vermelho claro
-            const borderColor = tipo === 'Normal' ? '#10b981' : '#ef4444';
-
-            const el = document.createElement('div');
-            el.className = 'diary-entry';
-            el.style.backgroundColor = bgColor;
-            el.style.borderLeftColor = borderColor;
-            el.innerHTML = `
-                <div class="entry-date">${formatDateBR(entry.data)}</div>
-                <div class="entry-text">${escHtml(entry.texto)}</div>
-                <div class="entry-actions">
-                    <button class="btn-danger-text" data-idx="${idx}" title="Remover entrada">
-                        <i class="fas fa-trash-alt"></i>
-                    </button>
-                </div>
-            `;
-            el.querySelector('.btn-danger-text').addEventListener('click', function() {
-                state.diario.splice(parseInt(this.dataset.idx), 1);
-                renderDiary();
-                scheduleDraft();
-                toast('Entrada removida', 'info');
-            });
-            container.appendChild(el);
-        });
-    }
-
-    function formatDateBR(iso) {
-        if (!iso) return '–';
-        const data = normalizeDate(iso);
-        const [y, m, d] = data.split('-');
-        return `${d}/${m}/${y}`;
-    }
-
-    function escHtml(str) {
-        return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
-    }
-
-    // ═══════════════════════════════════════════════
-    // MATERIAIS DE RETORNO
-    // ═══════════════════════════════════════════════
-    function addMaterialRetorno() {
-        const nomeEl = document.getElementById('mat-ret-input');
-        const qtdEl  = document.getElementById('mat-ret-qtd');
-        const nome   = nomeEl.value.trim();
-        const qtd    = parseInt(qtdEl.value) || 1;
-
-        if (!nome) { toast('Digite ou selecione um material', 'error'); return; }
-        if (qtd < 1) { toast('Quantidade deve ser ao menos 1', 'error'); return; }
-
-        state.materiaisRetorno.push({ nome, qtd });
-        nomeEl.value = '';
-        qtdEl.value = '1';
-        renderMateriaisRetorno();
-        scheduleDraft();
-        toast('Material de retorno adicionado', 'success');
-    }
-
-    function renderMateriaisRetorno() {
-        const container = document.getElementById('mat-ret-list-display');
-        const empty     = document.getElementById('mat-ret-empty');
-
-        Array.from(container.querySelectorAll('.material-item')).forEach(el => el.remove());
-
-        if (state.materiaisRetorno.length === 0) {
-            empty.style.display = 'block';
-            return;
-        }
-        empty.style.display = 'none';
-
-        state.materiaisRetorno.forEach((item, idx) => {
-            const el = document.createElement('div');
-            el.className = 'material-item';
-            el.innerHTML = `
-                <div class="mat-qty">${item.qtd}x</div>
-                <div class="mat-nome">${escHtml(item.nome)}</div>
-                <div class="entry-actions">
-                    <button class="btn-danger-text" data-midx="${idx}" title="Remover">
-                        <i class="fas fa-trash-alt"></i>
-                    </button>
-                </div>
-            `;
-            el.querySelector('.btn-danger-text').addEventListener('click', function() {
-                state.materiaisRetorno.splice(parseInt(this.dataset.midx), 1);
-                renderMateriaisRetorno();
-                scheduleDraft();
-                toast('Material removido', 'info');
-            });
-            container.appendChild(el);
-        });
-    }
-
-    // ═══════════════════════════════════════════════
-    // FOTOS
-    // ═══════════════════════════════════════════════
-    const MAX_FOTOS = 15;
-
-    function handlePhotoSelect(files) {
-        const remaining = MAX_FOTOS - state.fotos.length;
-        if (remaining <= 0) { toast('Limite de 15 fotos atingido', 'error'); return; }
-
-        const toAdd = Array.from(files).slice(0, remaining);
-        if (files.length > remaining) toast(`Apenas ${remaining} foto(s) aceita(s) — limite de 15`, 'info');
-
-        let loaded = 0;
-        toAdd.forEach(file => {
-            const reader = new FileReader();
-            reader.onload = e => {
-                state.fotos.push({ dataUrl: e.target.result, nome: file.name, link: null });
-                loaded++;
-                if (loaded === toAdd.length) { renderPhotos(); scheduleDraft(); }
-            };
-            reader.readAsDataURL(file);
-        });
-    }
-
-    function renderPhotos() {
-        const grid = document.getElementById('photo-grid');
-        const counter = document.getElementById('photo-counter');
-        grid.innerHTML = '';
-
-        if (state.fotos.length === 0) {
-            counter.style.display = 'none';
-            return;
-        }
-
-        counter.style.display = 'block';
-        counter.textContent = `${state.fotos.length} / ${MAX_FOTOS} foto(s)`;
-
-        state.fotos.forEach((foto, idx) => {
-            const statusLabel = foto.link ? 'uploaded' : 'pending';
-            const statusText  = foto.link ? '✓ Drive' : '⏳ local';
-
-            const thumb = document.createElement('div');
-            thumb.className = 'photo-thumb';
-            thumb.innerHTML = `
-                <img src="${foto.dataUrl || foto.link}" alt="foto ${idx+1}">
-                <div class="thumb-overlay">
-                    <button class="remove-photo" data-idx="${idx}" title="Remover foto">
-                        <i class="fas fa-times"></i>
-                    </button>
-                </div>
-                <div class="thumb-status ${statusLabel}">${statusText}</div>
-            `;
-            thumb.querySelector('.remove-photo').addEventListener('click', ev => {
-                ev.stopPropagation();
-                state.fotos.splice(parseInt(ev.currentTarget.dataset.idx), 1);
-                renderPhotos();
-                scheduleDraft();
-            });
-            grid.appendChild(thumb);
-        });
-    }
-
-    async function uploadFotosToDrive() {
-        const pendentes = state.fotos.filter(f => !f.link && !f.uploadEmAndamento);
-        if (pendentes.length === 0) return true;
-
-        // Marca as fotos como "em andamento" ANTES de enviar.
-        // Isso impede que o attemptSync rode em paralelo e faça
-        // um segundo upload das mesmas fotos (causando duplicatas).
-        pendentes.forEach(f => { f.uploadEmAndamento = true; });
-
-        toast(`Enviando ${pendentes.length} foto(s) ao Drive...`, 'info');
-
-        const payload = {
-            action: 'uploadFotos',
-            fotos: pendentes.map(f => {
-                const parts = f.dataUrl.split(',');
-                const mime  = parts[0].match(/:(.*?);/)[1];
-                return { base64: parts[1], mime, nome: f.nome };
-            })
-        };
-
-        try {
-            const res  = await fetch(SCRIPT_URL, {
-                method:  'POST',
-                mode:    'cors',
-                headers: { 'Content-Type': 'text/plain' },
-                body:    JSON.stringify(payload)
-            });
-            const data = await res.json();
-            if (data.status === 'ok' && Array.isArray(data.links)) {
-                let li = 0;
-                state.fotos.forEach(f => {
-                    if (f.uploadEmAndamento) {
-                        f.link = data.links[li++];
-                        delete f.uploadEmAndamento;
-                    }
-                });
-                // Persiste os links no IndexedDB imediatamente para evitar
-                // re-upload duplicado caso o attemptSync rode em seguida
-                if (state.editId) {
-                    try {
-                        const db = await initDB();
-                        const rec = await db.get(STORE, Number(state.editId)).catch(() => null);
-                        if (rec) {
-                            rec.fotos = state.fotos;
-                            await db.put(STORE, rec);
-                        }
-                    } catch(dbErr) {
-                        console.warn('Aviso: não foi possível persistir links no DB:', dbErr);
-                    }
-                }
-                renderPhotos();
-                toast('Fotos enviadas ao Drive!', 'success');
-                return true;
-            } else {
-                throw new Error(data.message || 'Resposta inválida');
-            }
-        } catch(err) {
-            // Remove a flag para permitir nova tentativa futura (ex: após corrigir permissão)
-            pendentes.forEach(f => { delete f.uploadEmAndamento; });
-            console.error('Erro ao enviar fotos:', err);
-            toast('Erro ao enviar fotos — verifique as permissões do Web App', 'error');
-            return false;
-        }
-    }
-
-    // ═══════════════════════════════════════════════
-    // TIPO SERVIÇO
-    // ═══════════════════════════════════════════════
-    document.querySelectorAll('#tipo-servico-group .service-type-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-            document.querySelectorAll('#tipo-servico-group .service-type-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            state.tipoServico = btn.dataset.value;
-            document.getElementById('tipo-servico').value = state.tipoServico;
-            scheduleDraft();
-        });
-    });
-
-    // ═══════════════════════════════════════════════
-    // SITUAÇÃO
-    // ═══════════════════════════════════════════════
-    document.querySelectorAll('#situacao-group .service-type-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-            document.querySelectorAll('#situacao-group .service-type-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            state.situacao = btn.dataset.value;
-            document.getElementById('situacao').value = state.situacao;
-            scheduleDraft();
-        });
-    });
-
-    // ═══════════════════════════════════════════════
-    // SAVE LOCAL
-    // ═══════════════════════════════════════════════
-    async function saveLocal() {
-        if (!validate()) return;
-
-        // Upload fotos pendentes se estiver online
-        if (navigator.onLine && state.fotos.some(f => !f.link)) {
-            await uploadFotosToDrive();
-        }
-
-        const f = collect();
-        const db = await initDB();
-
-        const existingId = state.editId ? Number(state.editId) : null;
-        const existing = existingId ? await db.get(STORE, existingId).catch(() => null) : null;
-
-        const id = existing ? existing.id : Date.now();
-        const chave = existing?.chave || genKey();
-
-        const record = {
-            id,
-            chave,
-            createdAt: existing?.createdAt || new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
-            tecnico: f.tecnico,
-            auxiliares: f.auxiliares,
-            cliente: f.cliente,
-            cidade: f.cidade,
-            granja: f.granja,
-            tipoServico: f.tipoServico,
-            situacao: f.situacao,
-            diario: f.diario,
-            fotos: f.fotos,
-            materiaisRetorno: f.materiaisRetorno || [],
-            sincronizado: false,
-            syncedAt: null,
-            serverId: existing?.serverId || null
-        };
-
-        await db.put(STORE, record);
-        state.editId = id;
-
-        await updatePendingCount();
-        await renderSaved();
-        toast(existing ? 'Registro atualizado!' : 'Registro salvo localmente!', 'success');
-
-        if (navigator.onLine) setTimeout(attemptSync, 800);
-    }
-
-    // ═══════════════════════════════════════════════
-    // RENDER SAVED
-    // ═══════════════════════════════════════════════
-    async function renderSaved() {
-        const list = document.getElementById('saved-list');
-        list.innerHTML = '';
-        const db = await initDB();
-        let records = await db.getAll(STORE);
-        records.sort((a, b) => b.id - a.id);
-
-        if (records.length === 0) {
-            list.innerHTML = '<p style="font-size:0.85rem; color:var(--text-muted);">Nenhum registro salvo ainda.</p>';
-            return;
-        }
-
-        records.forEach(rec => {
-            const el = document.createElement('div');
-            el.className = 'saved-record';
-            const date = new Date(rec.id).toLocaleDateString('pt-BR');
-            el.innerHTML = `
-                <div style="display:flex; align-items:center; gap:10px; flex:1; min-width:0;">
-                    <div class="record-icon ${rec.sincronizado ? 'synced' : ''}"></div>
-                    <div class="record-info">
-                        <div class="record-title">${rec.cliente || '–'}</div>
-                        <div class="record-meta">${rec.granja || '–'} · ${rec.tipoServico || '–'} · ${rec.situacao || '–'} · ${date} · ${rec.diario?.length || 0} entrada(s)</div>
-                    </div>
-                </div>
-                <div class="record-actions">
-                    <button class="record-btn edit-rec" data-id="${rec.id}"><i class="fas fa-edit"></i> Editar</button>
-                    <button class="record-btn pdf pdf-rec" data-id="${rec.id}" data-chave="${rec.chave}" ${!rec.sincronizado ? 'title="Sincronize antes de gerar o PDF"' : ''}><i class="fas fa-file-pdf"></i> PDF</button>
-                    <button class="record-btn danger del-rec" data-id="${rec.id}"><i class="fas fa-trash"></i></button>
-                </div>
-            `;
-            el.querySelector('.edit-rec').addEventListener('click', () => loadRecord(rec.id));
-            el.querySelector('.pdf-rec').addEventListener('click', () => gerarPdf(rec.chave, rec.sincronizado));
-            el.querySelector('.del-rec').addEventListener('click', () => deleteRecord(rec.id));
-            list.appendChild(el);
-        });
-    }
-
-    async function loadRecord(id) {
-        const db = await initDB();
-        const rec = await db.get(STORE, Number(id));
-        if (!rec) { toast('Registro não encontrado', 'error'); return; }
-
-        document.getElementById('tecnico').value = rec.tecnico || '';
-        document.getElementById('auxiliares').value = rec.auxiliares || '';
-        document.getElementById('cliente').value = rec.cliente || '';
-        document.getElementById('cidade').value = rec.cidade || '';
-        document.getElementById('granja').value = rec.granja || '';
-
-        state.tipoServico = rec.tipoServico || '';
-        document.querySelectorAll('#tipo-servico-group .service-type-btn').forEach(btn => {
-            btn.classList.toggle('active', btn.dataset.value === state.tipoServico);
-        });
-
-        state.situacao = rec.situacao || 'Em andamento';
-        document.querySelectorAll('#situacao-group .service-type-btn').forEach(btn => {
-            btn.classList.toggle('active', btn.dataset.value === state.situacao);
-        });
-        document.getElementById('situacao').value = state.situacao;
-
-        if (rec.diario && Array.isArray(rec.diario)) {
-            state.diario = rec.diario.map(entry => ({
-                data: normalizeDate(entry.data),
-                texto: entry.texto,
-                tipo: entry.tipo || 'Normal'   // padrão para registros antigos
-            }));
-        } else {
-            state.diario = [];
-        }
-
-        // Restaurar fotos
-        state.fotos = (rec.fotos || []).map(f => ({
-            dataUrl: f.dataUrl || f.link || '',
-            nome:    f.nome    || 'foto',
-            link:    f.link    || null
-        }));
-        renderPhotos();
-
-        // Restaurar materiais de retorno
-        state.materiaisRetorno = (rec.materiaisRetorno || []).map(m => ({ nome: m.nome, qtd: m.qtd }));
-        renderMateriaisRetorno();
-
-        state.editId = rec.id;
-        renderDiary();
-        saveDraft();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        toast('Registro carregado para edição', 'info');
-    }
-
-    // ═══════════════════════════════════════════════
-    // GERAR PDF
-    // ═══════════════════════════════════════════════
-    async function gerarPdf(chave, sincronizado) {
-        if (!sincronizado) {
-            toast('Sincronize o registro antes de gerar o PDF', 'error');
-            return;
-        }
-        if (!navigator.onLine) {
-            toast('Sem conexão. Conecte-se à internet para gerar o PDF.', 'error');
-            return;
-        }
-        if (PDF_SCRIPT_URL.startsWith('COLE_AQUI')) {
-            toast('Configure a URL do gerador de PDF no código (PDF_SCRIPT_URL)', 'error');
-            return;
-        }
-
-        toast('Gerando PDF, aguarde...', 'info');
-
-        try {
-            const res  = await fetch(PDF_SCRIPT_URL, {
-                method : 'POST',
-                mode   : 'cors',
-                headers: { 'Content-Type': 'text/plain' },
-                body   : JSON.stringify({ chave })
-            });
-            const data = await res.json();
-            if (data.status === 'ok') {
-                toast('PDF gerado! Abrindo...', 'success');
-                window.open(data.link, '_blank');
-            } else {
-                toast('Erro ao gerar PDF: ' + (data.message || 'desconhecido'), 'error');
-            }
-        } catch (err) {
-            toast('Erro de conexão ao gerar PDF: ' + err.message, 'error');
-        }
-    }
-
-    async function deleteRecord(id) {
-        const db = await initDB();
-        await db.delete(STORE, Number(id));
-        if (state.editId === id) { state.editId = null; }
-        await updatePendingCount();
-        await renderSaved();
-        toast('Registro excluído', 'info');
-    }
-
-    // ═══════════════════════════════════════════════
-    // CLEAR FORM
-    // ═══════════════════════════════════════════════
-    function clearForm() {
-        document.getElementById('tecnico').value = '';
-        document.getElementById('auxiliares').value = '';
-        document.getElementById('cliente').value = '';
-        document.getElementById('cidade').value = '';
-        document.getElementById('granja').value = '';
-        document.querySelectorAll('#tipo-servico-group .service-type-btn').forEach(b => b.classList.remove('active'));
-        state.tipoServico = '';
-
-        document.querySelectorAll('#situacao-group .service-type-btn').forEach(b => b.classList.remove('active'));
-        document.querySelector('#situacao-group .service-type-btn[data-value="Em andamento"]').classList.add('active');
-        state.situacao = 'Em andamento';
-        document.getElementById('situacao').value = 'Em andamento';
-
-        state.diario = [];
-        state.editId = null;
-        state.fotos = [];
-        state.materiaisRetorno = [];
-        renderPhotos();
-        renderMateriaisRetorno();
-        document.getElementById('diary-date').value = '';
-        document.getElementById('diary-text').value = '';
-        renderDiary();
-        localStorage.removeItem(DRAFT_KEY);
-        toast('Formulário limpo', 'info');
-    }
-
-    // ═══════════════════════════════════════════════
-    // DRAFT
-    // ═══════════════════════════════════════════════
-    function scheduleDraft() {
-        clearTimeout(draftTimer);
-        draftTimer = setTimeout(saveDraft, 400);
-    }
-
-    function saveDraft() {
-        const f = collect();
-        // Exclui dataUrls do draft (muito grandes para localStorage)
-        const fotosParaDraft = f.fotos.map(foto => ({ nome: foto.nome, link: foto.link, dataUrl: null }));
-        const draft = {
-            formData: { ...f, fotos: fotosParaDraft },
-            editId: state.editId
-        };
-        try { localStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); } catch(e) {}
-    }
-
-    function loadDraft() {
-        const raw = localStorage.getItem(DRAFT_KEY);
-        if (!raw) return;
-        try {
-            const d = JSON.parse(raw);
-            if (d.formData) {
-                document.getElementById('tecnico').value = d.formData.tecnico || '';
-                document.getElementById('auxiliares').value = d.formData.auxiliares || '';
-                document.getElementById('cliente').value = d.formData.cliente || '';
-                document.getElementById('cidade').value = d.formData.cidade || '';
-                document.getElementById('granja').value = d.formData.granja || '';
-
-                state.tipoServico = d.formData.tipoServico || '';
-                document.querySelectorAll('#tipo-servico-group .service-type-btn').forEach(b => {
-                    b.classList.toggle('active', b.dataset.value === state.tipoServico);
-                });
-
-                state.situacao = d.formData.situacao || 'Em andamento';
-                document.querySelectorAll('#situacao-group .service-type-btn').forEach(b => {
-                    b.classList.toggle('active', b.dataset.value === state.situacao);
-                });
-                document.getElementById('situacao').value = state.situacao;
-
-                if (d.formData.diario && Array.isArray(d.formData.diario)) {
-                    state.diario = d.formData.diario.map(entry => ({
-                        data: normalizeDate(entry.data),
-                        texto: entry.texto,
-                        tipo: entry.tipo || 'Normal'
-                    }));
-                } else {
-                    state.diario = [];
-                }
-
-                // Restaurar fotos do draft (apenas links, sem dataUrls)
-                state.fotos = (d.formData.fotos || []).filter(f => f.link).map(f => ({
-                    dataUrl: f.link,
-                    nome:    f.nome || 'foto',
-                    link:    f.link
-                }));
-                renderPhotos();
-
-                // Restaurar materiais de retorno do draft
-                state.materiaisRetorno = (d.formData.materiaisRetorno || []).map(m => ({ nome: m.nome, qtd: m.qtd }));
-                renderMateriaisRetorno();
-
-                renderDiary();
-            }
-            state.editId = d.editId || null;
-        } catch(e) {}
-    }
-
-    // ═══════════════════════════════════════════════
-    // SYNC
-    // ═══════════════════════════════════════════════
-    let isSyncing = false;
-    let syncInterval = null;
-
-    async function attemptSync() {
-        if (isSyncing || !navigator.onLine) return;
-
-        const endpoint = getEndpoint();
-
-        isSyncing = true;
-        const syncIcon = document.getElementById('sync-icon');
-        const syncBtn = document.getElementById('sync-btn');
-        syncIcon.classList.add('fa-spin');
-        syncBtn.disabled = true;
-
-        try {
-            const db = await initDB();
-            const all = await db.getAll(STORE);
-            const pending = all.filter(r => !r.sincronizado);
-
-            let successCount = 0;
-            let errorCount = 0;
-
-            for (const rec of pending) {
-                // Fazer upload de fotos pendentes antes de sincronizar.
-                // Ignora fotos com uploadEmAndamento=true (já sendo enviadas por uploadFotosToDrive)
-                // para evitar duplicatas no Drive.
-                const fotosPendentes = (rec.fotos || []).filter(f => !f.link && !f.uploadEmAndamento);
-                if (fotosPendentes.length > 0) {
-                    try {
-                        const payload = {
-                            action: 'uploadFotos',
-                            fotos: fotosPendentes.map(f => {
-                                const parts = (f.dataUrl || '').split(',');
-                                const mime  = (parts[0].match(/:(.*?);/) || [])[1] || 'image/jpeg';
-                                return { base64: parts[1] || '', mime, nome: f.nome };
-                            })
-                        };
-                        const res  = await fetch(endpoint, {
-                            method:  'POST',
-                            mode:    'cors',
-                            headers: { 'Content-Type': 'text/plain' },
-                            body:    JSON.stringify(payload)
-                        });
-                        const data = await res.json();
-                        if (data.status === 'ok' && Array.isArray(data.links)) {
-                            let li = 0;
-                            rec.fotos.forEach(f => { if (!f.link) f.link = data.links[li++]; });
-                            await db.put(STORE, rec);
-                        }
-                    } catch(uploadErr) {
-                        console.warn('Erro ao enviar fotos no sync:', uploadErr);
-                    }
-                }
-
-                const fotosLinks = (rec.fotos || []).map(f => f.link).filter(Boolean).join(', ');
-                const matsJson   = JSON.stringify(rec.materiaisRetorno || []);
-
-                const entries = (rec.diario && rec.diario.length > 0) ? rec.diario : [{ data: '', texto: '', tipo: 'Normal' }];
-                const rows = entries.map((entry, idx) => ({
-                    syncedAt:          new Date().toISOString(),
-                    id:                rec.id,
-                    chave:             rec.chave,
-                    tecnico:           rec.tecnico || '',
-                    auxiliares:        rec.auxiliares || '',
-                    cliente:           rec.cliente,
-                    cidade:            rec.cidade,
-                    granja:            rec.granja,
-                    tipoServico:       rec.tipoServico,
-                    situacao:          rec.situacao,
-                    data:              entry.data,
-                    texto:             entry.texto,
-                    episodio:          entry.tipo || 'Normal',
-                    fotos:             fotosLinks,
-                    // Materiais só na primeira linha para não duplicar na planilha
-                    materiaisRetorno:  idx === 0 ? matsJson : ''
-                }));
-
-                try {
-                    await fetch(endpoint, {
-                        method: 'POST',
-                        mode: 'no-cors',
-                        headers: { 'Content-Type': 'text/plain' },
-                        body: JSON.stringify({ rows, chave: rec.chave })
-                    });
-
-                    rec.sincronizado = true;
-                    rec.syncedAt = new Date().toISOString();
-                    await db.put(STORE, rec);
-                    successCount++;
-                } catch(e) {
-                    errorCount++;
-                }
-            }
-
-            await updatePendingCount();
-            await renderSaved();
-
-            if (pending.length === 0) {
-                toast('Tudo já está sincronizado', 'info');
-            } else if (errorCount === 0) {
-                toast(`${successCount} registro(s) enviado(s) ao Google Sheets`, 'success');
-            } else {
-                toast(`${successCount} enviado(s), ${errorCount} com erro`, 'error');
-            }
-        } finally {
-            isSyncing = false;
-            syncIcon.classList.remove('fa-spin');
-            syncBtn.disabled = false;
-        }
-    }
-
-    async function updatePendingCount() {
-        const db = await initDB();
-        const all = await db.getAll(STORE);
-        const count = all.filter(r => !r.sincronizado).length;
-
-        const badge = document.getElementById('sync-badge');
-        const label = document.getElementById('pending-label');
-        if (count > 0) {
-            badge.textContent = count;
-            badge.style.display = 'grid';
-            label.textContent = `· ${count} pendente(s)`;
-        } else {
-            badge.style.display = 'none';
-            label.textContent = '';
-        }
-    }
-
-    // ═══════════════════════════════════════════════
-    // IMPORTAR REGISTROS DA PLANILHA
-    // ═══════════════════════════════════════════════
-    let isImporting = false;
-
-    async function importFromSheet() {
-        if (isImporting) return;
-        const endpoint = getEndpoint();
-
-        const escolha = confirm(
-            'Escolha a opção de importação:\n\n' +
-            'OK     → Substituir TODOS os registros locais pelos da planilha.\n' +
-            'Cancelar → Importar apenas registros NOVOS (que não existem localmente).'
-        );
-        const substituirTudo = escolha;
-
-        isImporting = true;
-        const importBtn = document.getElementById('import-btn');
-        const originalText = importBtn.innerHTML;
-        importBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Importando...';
-        importBtn.disabled = true;
-
-        try {
-            const response = await fetch(endpoint, {
-                method: 'GET',
-                mode: 'cors'
-            });
-            if (!response.ok) throw new Error('Erro na requisição');
-            const data = await response.json();
-            if (data.status !== 'ok') throw new Error(data.message || 'Erro desconhecido');
-
-            const registros = data.registros || [];
-            if (registros.length === 0) {
-                toast('Nenhum registro encontrado na planilha.', 'info');
-                return;
-            }
-
-            const db = await initDB();
-
-            if (substituirTudo) {
-                const tx = db.transaction(STORE, 'readwrite');
-                await tx.objectStore(STORE).clear();
-                await tx.done;
-                toast('Registros locais apagados. Recriando...', 'info');
-            }
-
-            let importados = 0;
-            let ignorados = 0;
-
-            for (const rec of registros) {
-                const existente = await db.get(STORE, Number(rec.id)).catch(() => null);
-                if (!substituirTudo && existente) {
-                    ignorados++;
-                    continue;
-                }
-
-                // Normaliza as datas e garante o campo tipo (episodio vindo da planilha)
-                const diarioNormalizado = (rec.diario || []).map(entry => ({
-                    data: normalizeDate(entry.data),
-                    texto: entry.texto,
-                    tipo: entry.episodio || 'Normal'   // mapeia episodio para tipo
-                }));
-
-                const novoRegistro = {
-                    id: Number(rec.id),
-                    chave: rec.chave,
-                    createdAt: rec.createdAt || new Date(Number(rec.id)).toISOString(),
-                    updatedAt: new Date().toISOString(),
-                    tecnico: rec.tecnico || '',
-                    auxiliares: rec.auxiliares || '',
-                    cliente: rec.cliente,
-                    cidade: rec.cidade,
-                    granja: rec.granja,
-                    tipoServico: rec.tipoServico,
-                    situacao: rec.situacao || 'Em andamento',
-                    diario: diarioNormalizado,
-                    fotos: (rec.fotos || []),
-                    materiaisRetorno: (rec.materiaisRetorno || []),
-                    sincronizado: true,
-                    syncedAt: new Date().toISOString(),
-                    serverId: null
-                };
-                await db.put(STORE, novoRegistro);
-                importados++;
-            }
-
-            await updatePendingCount();
-            await renderSaved();
-            toast(`Importação concluída: ${importados} registros importados, ${ignorados} ignorados.`, 'success');
-
-        } catch (err) {
-            console.error(err);
-            toast('Erro ao importar: ' + err.message, 'error');
-        } finally {
-            isImporting = false;
-            importBtn.innerHTML = originalText;
-            importBtn.disabled = false;
-        }
-    }
-
-    // ═══════════════════════════════════════════════
-    // STATUS
-    // ═══════════════════════════════════════════════
-    function updateStatus() {
-        const dot = document.getElementById('status-dot');
-        const txt = document.getElementById('status-text');
-        if (navigator.onLine) {
-            dot.classList.add('online');
-            txt.textContent = 'Online';
-        } else {
-            dot.classList.remove('online');
-            txt.textContent = 'Offline';
-        }
-    }
-
-    // ═══════════════════════════════════════════════
-    // TOAST
-    // ═══════════════════════════════════════════════
-    let toastTimer = null;
-    function toast(msg, type='info') {
-        const el = document.getElementById('toast');
-        const icon = document.getElementById('toast-icon');
-        const text = document.getElementById('toast-text');
-        el.className = `toast ${type}`;
-        icon.className = type === 'success' ? 'fas fa-check-circle' :
-                         type === 'error'   ? 'fas fa-exclamation-circle' : 'fas fa-info-circle';
-        text.textContent = msg;
-        el.style.display = 'flex';
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => { el.style.display = 'none'; }, 4000);
-    }
-
-    // ═══════════════════════════════════════════════
-    // INIT
-    // ═══════════════════════════════════════════════
-    document.addEventListener('DOMContentLoaded', async () => {
-        await initDB();
-        updateStatus();
-        loadDraft();
-        await updatePendingCount();
-        await renderSaved();
-
-        // Botões de adicionar
-        document.getElementById('add-normal-btn').addEventListener('click', () => addDiaryEntry('Normal'));
-        document.getElementById('add-occ-btn').addEventListener('click', () => addDiaryEntry('Ocorrência'));
-
-        document.getElementById('save-btn').addEventListener('click', saveLocal);
-        document.getElementById('clear-btn').addEventListener('click', clearForm);
-        document.getElementById('add-mat-ret-btn').addEventListener('click', addMaterialRetorno);
-
-        // Tecla Enter no campo de material de retorno
-        document.getElementById('mat-ret-input').addEventListener('keydown', e => {
-            if (e.key === 'Enter') { e.preventDefault(); addMaterialRetorno(); }
-        });
-
-        // ── Fotos ──
-        const photoInput   = document.getElementById('photo-input');
-        const photoDropArea = document.getElementById('photo-drop-area');
-
-        photoDropArea.addEventListener('click', () => photoInput.click());
-        photoInput.addEventListener('change', e => {
-            if (e.target.files.length) {
-                handlePhotoSelect(e.target.files);
-                e.target.value = ''; // permite re-selecionar os mesmos arquivos
-            }
-        });
-
-        // Drag and drop
-        photoDropArea.addEventListener('dragover', e => { e.preventDefault(); photoDropArea.classList.add('drag-over'); });
-        photoDropArea.addEventListener('dragleave', () => photoDropArea.classList.remove('drag-over'));
-        photoDropArea.addEventListener('drop', e => {
-            e.preventDefault();
-            photoDropArea.classList.remove('drag-over');
-            if (e.dataTransfer.files.length) handlePhotoSelect(e.dataTransfer.files);
-        });
-        document.getElementById('sync-btn').addEventListener('click', () => {
-            if (!navigator.onLine) { toast('Sem conexão', 'error'); return; }
-            attemptSync();
-        });
-
-        document.getElementById('import-btn').addEventListener('click', importFromSheet);
-
-        document.getElementById('diary-text').addEventListener('keydown', e => {
-            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') addDiaryEntry('Normal'); // atalho para normal
-        });
-
-        ['cliente','cidade','granja','tecnico','auxiliares'].forEach(id => {
-            document.getElementById(id).addEventListener('input', scheduleDraft);
-        });
-
-        document.getElementById('diary-date').value = new Date().toISOString().slice(0, 10);
-
-        window.addEventListener('online', () => { updateStatus(); attemptSync(); });
-        window.addEventListener('offline', updateStatus);
-
-        syncInterval = setInterval(() => { if (navigator.onLine) attemptSync(); }, 30000);
-    });
-    </script>
+    <script type="module" src="./js/app.js"></script>
 </body>
 </html>
