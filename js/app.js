@@ -1,10 +1,10 @@
 import {
-  DEFAULT_PDF_SCRIPT_URL,
   MAX_FOTOS,
   SYNC_INTERVAL_MS,
   getApiToken,
   getCustomPdfUrl,
   getCustomScriptUrl,
+  getDefaultPdfScriptUrl,
   getDefaultScriptUrl,
   getPdfScriptUrl,
   getScriptUrl,
@@ -397,7 +397,7 @@ async function openSettingsModal(reason = '') {
     customScriptUrl: getCustomScriptUrl(),
     customPdfUrl: getCustomPdfUrl(),
     defaultScriptUrl: getDefaultScriptUrl(),
-    defaultPdfUrl: DEFAULT_PDF_SCRIPT_URL,
+    defaultPdfUrl: getDefaultPdfScriptUrl(),
     isLocal: isLocalhost(),
     reason
   });

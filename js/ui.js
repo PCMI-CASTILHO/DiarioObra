@@ -188,8 +188,11 @@ export function showSettingsModal({
     const scriptPlaceholder = isLocal
       ? `Padrão localhost (TESTE): ${defaultScriptUrl}`
       : `Padrão produção: ${defaultScriptUrl}`;
+    const pdfPlaceholder = isLocal
+      ? `Padrão localhost (TESTE): ${defaultPdfUrl}`
+      : `Padrão produção: ${defaultPdfUrl}`;
     const scriptHint = isLocal
-      ? 'Em localhost/127.0.0.1 o app já usa automaticamente a planilha e pasta de TESTE. Preencha apenas se quiser apontar para outro Web App.'
+      ? 'Em localhost/127.0.0.1 o app já usa automaticamente a planilha, pasta e grupo WhatsApp de TESTE. Preencha apenas se quiser apontar para outro Web App.'
       : 'Deixe em branco para usar a planilha oficial de produção. Preencha para testar outro formulário/planilha.';
     const resetLabel = isLocal ? 'Usar Padrão Local (Teste)' : 'Restaurar Produção';
 
@@ -212,7 +215,7 @@ export function showSettingsModal({
           </div>
           <div class="modal-field">
             <label for="cfg-pdf-url">URL do Web App — Gerador de PDF (opcional)</label>
-            <input type="url" id="cfg-pdf-url" value="${escAttr(customPdfUrl)}" placeholder="Padrão produção: ${escAttr(defaultPdfUrl)}">
+            <input type="url" id="cfg-pdf-url" value="${escAttr(customPdfUrl)}" placeholder="${escAttr(pdfPlaceholder)}">
           </div>
         </div>
         <div class="modal-actions modal-actions-between">
