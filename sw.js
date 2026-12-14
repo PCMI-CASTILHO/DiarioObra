@@ -1,4 +1,4 @@
-const CACHE_NAME = 'diario-obra-v2';
+const CACHE_NAME = 'diario-obra-v3';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

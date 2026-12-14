@@ -93,27 +93,6 @@ body {
     gap: 6px;
 }
 
-.header-brand span.subtitle {
-    font-size: 0.7rem;
-    font-family: 'IBM Plex Mono', ui-monospace, monospace;
-    color: rgba(255,255,255,0.7);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    display: block;
-    margin-top: -2px;
-}
-
-.env-badge {
-    font-size: 0.62rem;
-    font-family: 'IBM Plex Mono', ui-monospace, monospace;
-    font-weight: 700;
-    background: #f59e0b;
-    color: #1e293b;
-    padding: 2px 6px;
-    border-radius: 4px;
-    letter-spacing: 0.05em;
-}
-
 .header-actions {
     display: flex;
     align-items: center;
@@ -142,21 +121,6 @@ body {
     transition: background 0.3s;
 }
 .status-dot.online { background: #10b981; }
-
-.icon-btn {
-    background: rgba(255,255,255,0.14);
-    border: 1px solid rgba(255,255,255,0.25);
-    color: #fff;
-    border-radius: 8px;
-    width: 34px;
-    height: 34px;
-    display: grid;
-    place-items: center;
-    cursor: pointer;
-    font-size: 16px;
-    transition: background 0.2s;
-}
-.icon-btn:hover { background: rgba(255,255,255,0.25); }
 
 /* ── Layout ── */
 .main-content {
@@ -912,8 +876,6 @@ body {
     animation: slideUp 0.2s ease;
 }
 
-.modal-box-wide { max-width: 540px; }
-
 .modal-header {
     display: flex;
     align-items: center;
@@ -971,39 +933,6 @@ body {
     gap: 8px;
 }
 
-.modal-field label {
-    display: block;
-    font-size: 0.74rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--text-muted);
-    margin-bottom: 5px;
-}
-
-.modal-field input {
-    width: 100%;
-    padding: 9px 11px;
-    border: 1.5px solid var(--border);
-    border-radius: 8px;
-    font-size: 0.85rem;
-    font-family: inherit;
-    color: var(--text-main);
-}
-
-.modal-field input:focus {
-    outline: none;
-    border-color: var(--blue-main);
-    box-shadow: 0 0 0 3px rgba(26,86,219,0.12);
-}
-
-.modal-field small {
-    display: block;
-    margin-top: 4px;
-    font-size: 0.75rem;
-    color: var(--text-muted);
-}
-
 .modal-actions {
     padding: 0.9rem 1.25rem;
     background: #f8fafc;
@@ -1012,10 +941,6 @@ body {
     justify-content: flex-end;
     gap: 8px;
     flex-wrap: wrap;
-}
-
-.modal-actions-between {
-    justify-content: space-between;
 }
 
 .modal-actions-stack {

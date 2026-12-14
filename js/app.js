@@ -1,16 +1,8 @@
 import {
   MAX_FOTOS,
   SYNC_INTERVAL_MS,
-  getApiToken,
-  getCustomPdfUrl,
-  getCustomScriptUrl,
-  getDefaultPdfScriptUrl,
-  getDefaultScriptUrl,
   getPdfScriptUrl,
-  getScriptUrl,
-  isLocalhost,
-  isTestEnvironment,
-  saveSettings
+  getScriptUrl
 } from './config.js';
 import {
   clearAllRecords,
@@ -40,7 +32,6 @@ import {
   normalizeDate,
   showConfirmModal,
   showImportModal,
-  showSettingsModal,
   toast
 } from './ui.js';
 
@@ -69,12 +60,6 @@ function populateMateriaisDatalist() {
   dl.innerHTML = MATERIAIS_RETORNO
     .map((item) => `<option value="${escAttr(item)}">`)
     .join('');
-}
-
-function renderEnvBadge() {
-  const badge = document.getElementById('env-badge');
-  if (!badge) return;
-  badge.style.display = isTestEnvironment() ? 'inline-block' : 'none';
 }
 
 function renderEditingBanner() {
@@ -391,28 +376,6 @@ function renderPhotos() {
   });
 }
 
-async function openSettingsModal(reason = '') {
-  const res = await showSettingsModal({
-    apiToken: getApiToken(),
-    customScriptUrl: getCustomScriptUrl(),
-    customPdfUrl: getCustomPdfUrl(),
-    defaultScriptUrl: getDefaultScriptUrl(),
-    defaultPdfUrl: getDefaultPdfScriptUrl(),
-    isLocal: isLocalhost(),
-    reason
-  });
-  if (res && res.saved) {
-    saveSettings(res);
-    renderEnvBadge();
-    toast(
-      isTestEnvironment()
-        ? 'Configurações salvas (modo TESTE ativo)'
-        : 'Configurações salvas (planilha oficial)',
-      'success'
-    );
-  }
-}
-
 // ═══════════════════════════════════════════════
 // SAVE LOCAL
 // ═══════════════════════════════════════════════
@@ -457,7 +420,6 @@ async function saveLocal() {
     toast('Enviando fotos ao Drive...', 'info');
     const uploadRes = await uploadPendingPhotos(state.fotos, {
       endpoint: getScriptUrl(),
-      token: getApiToken(),
       onProgress: (curr, total) => {
         toast(`Enviando foto ${curr} de ${total}...`, 'info');
       },
@@ -472,7 +434,7 @@ async function saveLocal() {
     });
 
     if (uploadRes.unauthorized) {
-      await openSettingsModal('Chave de acesso inválida ao enviar fotos.');
+      toast('Acesso não autorizado ao enviar fotos.', 'error');
     } else if (uploadRes.failed > 0) {
       toast(`${uploadRes.failed} foto(s) ficaram locais e serão tentadas na sincronização.`, 'error');
     }
@@ -598,7 +560,7 @@ async function gerarPdf(chave, sincronizado) {
 
   const pdfEndpoint = getPdfScriptUrl();
   if (!pdfEndpoint || pdfEndpoint.startsWith('COLE_AQUI')) {
-    toast('Configure a URL do gerador de PDF nas configurações', 'error');
+    toast('URL do gerador de PDF não configurada', 'error');
     return;
   }
 
@@ -609,7 +571,7 @@ async function gerarPdf(chave, sincronizado) {
       method: 'POST',
       mode: 'cors',
       headers: { 'Content-Type': 'text/plain' },
-      body: JSON.stringify({ chave, token: getApiToken() })
+      body: JSON.stringify({ chave })
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
@@ -779,7 +741,6 @@ async function attemptSync({ silent = false } = {}) {
   if (isSyncing || !navigator.onLine) return;
 
   const endpoint = getScriptUrl();
-  const token = getApiToken();
 
   isSyncing = true;
   const syncIcon = document.getElementById('sync-icon');
@@ -804,7 +765,6 @@ async function attemptSync({ silent = false } = {}) {
       if (Array.isArray(rec.fotos) && rec.fotos.some((f) => !f.link)) {
         const upRes = await uploadPendingPhotos(rec.fotos, {
           endpoint,
-          token,
           onPhotoUploaded: async () => {
             await putRecord(rec);
           }
@@ -846,7 +806,7 @@ async function attemptSync({ silent = false } = {}) {
           method: 'POST',
           mode: 'cors',
           headers: { 'Content-Type': 'text/plain' },
-          body: JSON.stringify({ rows, chave: rec.chave, token })
+          body: JSON.stringify({ rows, chave: rec.chave })
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
@@ -880,8 +840,7 @@ async function attemptSync({ silent = false } = {}) {
     await renderSaved();
 
     if (needsAuth) {
-      toast('Chave de acesso inválida ou obrigatória', 'error');
-      if (!silent) await openSettingsModal('Informe a chave de acesso configurada no Apps Script.');
+      toast('Acesso não autorizado na sincronização.', 'error');
     } else if (errorCount === 0) {
       toast(`${successCount} registro(s) enviado(s) ao Google Sheets`, 'success');
     } else if (!silent || successCount > 0) {
@@ -927,8 +886,7 @@ async function importFromSheet() {
 
   const substituirTudo = choice === 'replace';
   const endpoint = getScriptUrl();
-  const token = getApiToken();
-  const url = token ? `${endpoint}?token=${encodeURIComponent(token)}` : endpoint;
+  const url = endpoint;
 
   isImporting = true;
   const importBtn = document.getElementById('import-btn');
@@ -942,7 +900,7 @@ async function importFromSheet() {
     const data = await response.json();
 
     if (data.code === 'UNAUTHORIZED') {
-      await openSettingsModal('Chave de acesso inválida para importar registros.');
+      toast('Acesso não autorizado para importar registros.', 'error');
       return;
     }
     if (data.status !== 'ok') throw new Error(data.message || 'Erro desconhecido');
@@ -1034,7 +992,6 @@ function updateStatus() {
 document.addEventListener('DOMContentLoaded', async () => {
   await initDB();
   populateMateriaisDatalist();
-  renderEnvBadge();
   updateStatus();
   await loadDraft();
   await updatePendingCount();
@@ -1072,7 +1029,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('clear-btn').addEventListener('click', () => clearForm());
   document.getElementById('banner-new-btn').addEventListener('click', () => clearForm());
   document.getElementById('add-mat-ret-btn').addEventListener('click', addMaterialRetorno);
-  document.getElementById('settings-btn').addEventListener('click', () => openSettingsModal());
 
   document.getElementById('mat-ret-input').addEventListener('keydown', (e) => {
     if (e.key === 'Enter') { e.preventDefault(); addMaterialRetorno(); }
