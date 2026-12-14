@@ -1,3 +1,6 @@
+gas/
+*.gs
 appsscript.json
-Código.gs
-LimparArquivos.gs
+.clasp.json
+gas-teste/
+gas-pdf-teste/
