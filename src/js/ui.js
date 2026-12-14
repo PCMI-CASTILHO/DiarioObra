@@ -127,7 +127,7 @@ export function showConfirmModal({
   });
 }
 
-export function showImportModal({ pendingCount = 0 }) {
+export function showImportModal({ pendingCount = 0, maxRecords = 50 }) {
   return new Promise((resolve) => {
     const warningHtml = pendingCount > 0
       ? `<div class="modal-warning">${icon('alert-triangle')} Atenção: você possui <strong>${pendingCount} registro(s) pendente(s)</strong> ainda não sincronizados. "Substituir tudo" apagará esses dados locais.</div>`
@@ -140,7 +140,7 @@ export function showImportModal({ pendingCount = 0 }) {
           <button type="button" class="modal-close" data-action="cancel" aria-label="Fechar">${icon('x')}</button>
         </div>
         <div class="modal-body">
-          <p>Escolha como deseja importar os registros armazenados no Google Sheets:</p>
+          <p>Escolha como deseja importar os últimos <strong>${maxRecords}</strong> registros (pela data mais recente de entrada) armazenados no Google Sheets:</p>
           ${warningHtml}
           <ul class="modal-options-desc">
             <li><strong>Importar apenas novos:</strong> mantém seus registros locais intactos e baixa apenas obras que ainda não existem neste aparelho.</li>

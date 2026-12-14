@@ -1,17 +1,23 @@
-const CACHE_NAME = 'diario-obra-v3';
+const CACHE_NAME = 'diario-obra-v4';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
-  './styles.css',
   './manifest.json',
-  './icon-192.png',
-  './icon-512.png',
-  './js/config.js',
-  './js/db.js',
-  './js/materiais.js',
-  './js/photos.js',
-  './js/ui.js',
-  './js/app.js'
+  './src/css/styles.css',
+  './src/js/config.js',
+  './src/js/db.js',
+  './src/js/materiais.js',
+  './src/js/photos.js',
+  './src/js/ui.js',
+  './src/js/app.js',
+  './assets/icons/favicon.ico',
+  './assets/icons/favicon-16x16.png',
+  './assets/icons/favicon-32x32.png',
+  './assets/icons/favicon-48x48.png',
+  './assets/icons/apple-touch-icon.png',
+  './assets/icons/pwa-192x192.png',
+  './assets/icons/pwa-512x512.png',
+  './assets/icons/maskable-icon-512x512.png'
 ];
 
 self.addEventListener('install', (event) => {
@@ -48,7 +54,7 @@ self.addEventListener('fetch', (event) => {
 
   // Network-First com atualização do cache e fallback offline garantido
   event.respondWith(
-    fetch(request)
+    fetch(request, { cache: 'no-cache' })
       .then((response) => {
         if (response && response.ok) {
           const clone = response.clone();

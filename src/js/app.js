@@ -1,5 +1,6 @@
 import {
   MAX_FOTOS,
+  MAX_IMPORT_RECORDS,
   SYNC_INTERVAL_MS,
   getPdfScriptUrl,
   getScriptUrl
@@ -872,6 +873,16 @@ async function updatePendingCount() {
 // ═══════════════════════════════════════════════
 // IMPORTAR REGISTROS DA PLANILHA
 // ═══════════════════════════════════════════════
+function getLatestEntryDate(rec) {
+  let latest = rec && rec.ultimaDataEntrada ? normalizeDate(rec.ultimaDataEntrada) : '';
+  const entries = Array.isArray(rec && rec.diario) ? rec.diario : [];
+  for (const entry of entries) {
+    const d = normalizeDate(entry && entry.data);
+    if (d && d > latest) latest = d;
+  }
+  return latest;
+}
+
 async function importFromSheet() {
   if (isImporting) return;
   if (!navigator.onLine) {
@@ -881,12 +892,12 @@ async function importFromSheet() {
 
   const allLocal = await getAllRecords();
   const pendingCount = allLocal.filter((r) => !r.sincronizado).length;
-  const choice = await showImportModal({ pendingCount });
+  const choice = await showImportModal({ pendingCount, maxRecords: MAX_IMPORT_RECORDS });
   if (choice === 'cancel') return;
 
   const substituirTudo = choice === 'replace';
   const endpoint = getScriptUrl();
-  const url = endpoint;
+  const url = `${endpoint}?limit=${MAX_IMPORT_RECORDS}`;
 
   isImporting = true;
   const importBtn = document.getElementById('import-btn');
@@ -905,7 +916,16 @@ async function importFromSheet() {
     }
     if (data.status !== 'ok') throw new Error(data.message || 'Erro desconhecido');
 
-    const registros = data.registros || [];
+    const registros = (data.registros || [])
+      .slice()
+      .sort((a, b) => {
+        const cmpData = getLatestEntryDate(b).localeCompare(getLatestEntryDate(a));
+        if (cmpData !== 0) return cmpData;
+        const cmpSync = String(b.syncedAt || '').localeCompare(String(a.syncedAt || ''));
+        if (cmpSync !== 0) return cmpSync;
+        return Number(b.id || 0) - Number(a.id || 0);
+      })
+      .slice(0, MAX_IMPORT_RECORDS);
     if (registros.length === 0) {
       toast('Nenhum registro encontrado na planilha.', 'info');
       return;
@@ -951,7 +971,7 @@ async function importFromSheet() {
         fotos: (rec.fotos || []),
         materiaisRetorno: (rec.materiaisRetorno || []),
         sincronizado: true,
-        syncedAt: new Date().toISOString(),
+        syncedAt: rec.syncedAt || new Date().toISOString(),
         serverId: null
       };
       await putRecord(novoRegistro);

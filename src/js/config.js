@@ -5,6 +5,7 @@ export const PROD_PDF_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzeQ
 export const TEST_PDF_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxUIjFUf1YzDgHVdFgDo0r_a3Q3aXJTNe-pZP8bd88yvWmg2tno44HN8F48yuk_3PDpsw/exec';
 
 export const MAX_FOTOS = 15;
+export const MAX_IMPORT_RECORDS = 50;
 export const SYNC_INTERVAL_MS = 30000;
 export const PHOTO_MAX_DIM = 1280;
 export const PHOTO_QUALITY = 0.75;
